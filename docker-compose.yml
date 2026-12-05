@@ -1,0 +1,78 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: hu_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-monitoramento}
+      POSTGRES_USER: ${DB_USER:-hu_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Defina DB_PASSWORD no arquivo .env}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/schema_postgres.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-hu_user} -d ${DB_NAME:-monitoramento}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api_gestao:
+    build: ./api_gestao
+    container_name: hu_api_gestao
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      PORT: "5000"
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, urllib.request; req = urllib.request.Request('http://127.0.0.1:5000/', headers={'X-API-Key': os.environ['API_KEY']}); urllib.request.urlopen(req)"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    command: >
+      sh -c "python -m data.criar_banco &&
+             python -m data.popular_banco &&
+             gunicorn --bind 0.0.0.0:5000 --workers 2 --threads 4 main:app"
+
+  api_notificacao:
+    build: ./api_notificacao
+    container_name: hu_api_notificacao
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      api_gestao:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      PORT: "5001"
+    ports:
+      - "5001:5001"
+    command: gunicorn --bind 0.0.0.0:5001 --workers 2 --threads 4 main:app
+
+  controlador:
+    build: ./controlador
+    container_name: hu_controlador
+    depends_on:
+      api_gestao:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      API_GESTAO_URL: http://api_gestao:5000
+    command: python main.py
+
+volumes:
+  postgres_data:
