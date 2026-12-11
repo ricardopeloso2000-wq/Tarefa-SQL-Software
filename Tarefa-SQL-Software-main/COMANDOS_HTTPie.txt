@@ -1,0 +1,23 @@
+TESTES HTTPie
+
+Execute "python main.py" em outro terminal e instale o cliente HTTPie:
+python -m pip install httpie
+
+Envie um comando por vez:
+
+http GET http://127.0.0.1:5000/usuario
+http GET http://127.0.0.1:5000/alarmes
+http GET http://127.0.0.1:5000/ocorrencias
+http GET http://127.0.0.1:5000/status
+http GET http://127.0.0.1:5000/notificacoes
+http GET http://127.0.0.1:5000/dispositivos
+http GET http://127.0.0.1:5000/ocorrencias/9
+http GET http://127.0.0.1:5000/dispositivos/1
+http GET http://127.0.0.1:5000/dispositivos/2/alarmes
+http GET http://127.0.0.1:5000/dispositivos/3/status
+
+Respostas de erro para experimentar:
+http GET http://127.0.0.1:5000/ocorrencias/999999
+http GET http://127.0.0.1:5000/dispositivos/99
+
+O HTTPie é um cliente opcional; não é dependência do servidor.
