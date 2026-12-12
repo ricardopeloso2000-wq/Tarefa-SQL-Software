@@ -1,23 +1,40 @@
 TESTES HTTPie
 
-Execute "python main.py" em outro terminal e instale o cliente HTTPie:
+Suba o ambiente (docker compose up --build) e instale o cliente no host:
 python -m pip install httpie
 
-Envie um comando por vez:
+Defina as chaves do seu .env no terminal.
+PowerShell: $env:API_KEY="..."; $env:CONTROLADOR_API_KEY="..."  (use $env:API_KEY nos comandos)
+bash:       export API_KEY=...; export CONTROLADOR_API_KEY=...  (use $API_KEY nos comandos)
 
-http GET http://127.0.0.1:5000/usuario
-http GET http://127.0.0.1:5000/alarmes
-http GET http://127.0.0.1:5000/ocorrencias
-http GET http://127.0.0.1:5000/status
-http GET http://127.0.0.1:5000/notificacoes
-http GET http://127.0.0.1:5000/dispositivos
-http GET http://127.0.0.1:5000/ocorrencias/9
-http GET http://127.0.0.1:5000/dispositivos/1
-http GET http://127.0.0.1:5000/dispositivos/2/alarmes
-http GET http://127.0.0.1:5000/dispositivos/3/status
+Todas as rotas exigem X-API-Key; as rotas de consulta tambem exigem usuario (HTTP Basic).
+Usuario admin padrao: admin@HU.com.br / 1234
+
+# Informacoes (somente API Key)
+http GET http://127.0.0.1:5000/ X-API-Key:$API_KEY
+
+# Consultas
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/usuarios X-API-Key:$API_KEY
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/alarmes X-API-Key:$API_KEY
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/ocorrencias X-API-Key:$API_KEY
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/status X-API-Key:$API_KEY
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/notificacoes X-API-Key:$API_KEY
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/dispositivos X-API-Key:$API_KEY
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/dispositivos/1 X-API-Key:$API_KEY
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/dispositivos/2/alarmes X-API-Key:$API_KEY
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/dispositivos/3/status data_inicio=="2026-11-20 00:00:00" data_fim=="2026-11-21 00:00:00" X-API-Key:$API_KEY
+
+# Envio de leitura (o que o controlador faz)
+http POST http://127.0.0.1:5000/status X-Controlador-API-Key:$CONTROLADOR_API_KEY temperatura:=9.5 umidade:=60 status_porta:=false status_energia:=true tempo="2026-12-01 08:00:00" id_dispositivo:=1
+
+# Administracao
+http -a admin@HU.com.br:1234 POST http://127.0.0.1:5000/dispositivos X-API-Key:$API_KEY id_dispositivo:=6 nome_dispositivo="Camara Fria 03"
+
+# API de notificacao (porta 5001, admin)
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5001/notificacoes X-API-Key:$API_KEY enviou==false
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5001/notificacoes/verificacao X-API-Key:$API_KEY
 
 Respostas de erro para experimentar:
-http GET http://127.0.0.1:5000/ocorrencias/999999
-http GET http://127.0.0.1:5000/dispositivos/99
-
-O HTTPie é um cliente opcional; não é dependência do servidor.
+http GET http://127.0.0.1:5000/dispositivos                                                   # 401 sem API Key
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/ocorrencias/999999 X-API-Key:$API_KEY  # 404
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/dispositivos/99 X-API-Key:$API_KEY     # 404
