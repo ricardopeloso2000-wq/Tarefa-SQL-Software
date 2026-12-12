@@ -165,10 +165,10 @@ http POST http://127.0.0.1:5000/status X-Controlador-API-Key:$CONTROLADOR_API_KE
 http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/dispositivos X-API-Key:$API_KEY
 
 # Ocorrências Critical
-http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/ocorrencias severidade==Critical X-API-Key:$API_KEY
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5000/ocorrencias?severidade==Critical X-API-Key:$API_KEY
 
 # Auditoria de e-mails não enviados
-http -a admin@HU.com.br:1234 GET http://127.0.0.1:5001/notificacoes enviou==false X-API-Key:$API_KEY
+http -a admin@HU.com.br:1234 GET http://127.0.0.1:5001/notificacoes?enviou==false X-API-Key:$API_KEY
 
 # Sem chave → 401
 http GET http://127.0.0.1:5000/dispositivos
