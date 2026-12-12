@@ -184,19 +184,3 @@ Com o Docker Desktop aberto (PowerShell):
 ```
 
 O script confere se os contêineres sobem saudáveis, se o controlador envia leituras, se a `api_gestao` grava e aciona a `api_notificacao` em alarmes Critical, as permissões por perfil e o comportamento com a `api_notificacao` fora do ar.
-
-## Checklist da entrega
-
-| Item exigido | Situação |
-| --- | --- |
-| SQLite + script Python com HTTPie obrigatório | Atendido (`controlador/main.py`) |
-| Faker para popular o SQLite | Atendido (`controlador/data/popular_banco.py`) |
-| API REST Flask | Atendido (`api_gestao`, `api_notificacao`) |
-| PostgreSQL | Atendido (`db`) |
-| Docker Compose com ≥ 3 contêineres | Atendido (4 contêineres) |
-| API Key obrigatória | Atendido |
-| Uma subpasta por aplicação com Dockerfile e requirements.txt | Atendido |
-| Pasta de SQLs, um arquivo por banco | Atendido (`sql/`) |
-| Raiz: compose, README, `.env-example`, scripts | Atendido |
-| `.env-example` só com nomes | Atendido; `.env` ignorado no `.gitignore` |
-| Entrega no e-Disciplinas (ZIP com `.env` + PDF ≤ 5 págs. com link, MER, arquitetura, endpoints/fluxo) | **Pendente**: feita fora do repositório |
